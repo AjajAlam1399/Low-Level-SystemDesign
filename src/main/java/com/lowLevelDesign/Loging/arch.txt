@@ -1,0 +1,44 @@
+                 +----------------+
+                 |   Application  |
+                 +----------------+
+                         |
+                         |
+                         ▼
+                  +-------------+
+                  |   Logger    |
+                  +-------------+
+                         |
+         Creates LogMessage & checks LogLevel
+                         |
+                         ▼
+              +----------------------+
+              | AsyncLogProcessor    |
+              +----------------------+
+                         |
+                  publish(LogMessage)
+                         |
+                         ▼
+          +------------------------------+
+          | BlockingQueue<LogMessage>    |
+          +------------------------------+
+                         |
+               Worker Thread polls Queue
+                         |
+                         ▼
+                +------------------+
+                | List<Appender>   |
+                +------------------+
+                  /        |        \
+                 /         |         \
+                ▼          ▼          ▼
+      +--------------+ +--------------+
+      |ConsoleAppender| |FileAppender |
+      +--------------+ +--------------+
+              |                 |
+              ▼                 ▼
+        +-------------+   +--------------+
+        |Formatter    |   |Formatter     |
+        +-------------+   +--------------+
+          /      \          /       \
+         ▼        ▼        ▼         ▼
+TextFormatter JsonFormatter ...

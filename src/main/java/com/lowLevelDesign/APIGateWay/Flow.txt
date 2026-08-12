@@ -1,0 +1,136 @@
+                    Client
+                      |
+                      v
+                 API Gateway
+                      |
+                      v
+               ServiceResolver    /api/users/*    → UserService
+                                  /api/orders/*   → OrderService
+                                  /api/payment/*  → PaymentService
+                      |
+              resolveService()
+                      |
+                      v
+                   Service
+                /           \
+               /             \
+        UserService       OrderService
+             |                  |
+             v                  v
+      LoadBalancingStrategy
+             |
+      +------+------+
+      |      |      |
+   Round   Random  Least
+   Robin          Connection
+             |
+             v
+       Backend Instance  User-Service-1
+                         host = 10.0.0.1
+                         port = 8080
+                         status = HEALTHY
+                         activeConnections = 12
+
+
+   -------------------------------------
+   public enum InstanceStatus {
+       HEALTHY,
+       UNHEALTHY
+   }
+   ------------------------------------
+
+   public class Instance {
+
+       private final String id;
+       private final String host;
+       private final int port;
+
+       private volatile InstanceStatus status;
+
+       private final AtomicInteger activeConnections;
+
+       public Instance(
+               String id,
+               String host,
+               int port
+       ) {
+           this.id = id;
+           this.host = host;
+           this.port = port;
+           this.status = InstanceStatus.HEALTHY;
+           this.activeConnections = new AtomicInteger(0);
+       }
+
+       public boolean isHealthy() {
+           return status == InstanceStatus.HEALTHY;
+       }
+
+       public void incrementConnections() {
+           activeConnections.incrementAndGet();
+       }
+
+       public void decrementConnections() {
+           activeConnections.decrementAndGet();
+       }
+
+       public int getActiveConnections() {
+           return activeConnections.get();
+       }
+
+       public InstanceStatus getStatus() {
+           return status;
+       }
+
+       public void setStatus(InstanceStatus status) {
+           this.status = status;
+       }
+
+       public String getId() {
+           return id;
+       }
+
+       public String getHost() {
+           return host;
+       }
+
+       public int getPort() {
+           return port;
+       }
+   }
+
+   -------------------------------
+
+   interface HealthChecker {
+
+       boolean isHealthy(Instance instance);
+   }
+
+   class HttpHealthChecker implements HealthChecker {
+
+       @Override
+       public boolean isHealthy(Instance instance) {
+
+           // Call:
+           // http://host:port/health
+
+           return true;
+       }
+   }
+
+
+   class HealthMonitor {
+
+       private final HealthChecker healthChecker;
+
+       public void check(Instance instance) {
+
+           boolean healthy =
+                   healthChecker.isHealthy(instance);
+
+           instance.setStatus(
+                   healthy
+                           ? InstanceStatus.HEALTHY
+                           : InstanceStatus.UNHEALTHY
+           );
+       }
+   }

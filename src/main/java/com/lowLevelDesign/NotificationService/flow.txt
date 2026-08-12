@@ -1,0 +1,35 @@
+                 Client
+                   │
+                   ▼
+          NotificationService
+                   │
+                   ▼
+          NotificationHandler
+                   │
+                   │ creates tasks
+                   ▼
+       NotificationProcessor
+              <<interface>>
+                   │
+        ┌──────────┴──────────┐
+        ▼                     ▼
+ InMemoryProcessor       KafkaProcessor
+        │
+        ▼
+ BlockingQueue
+        │
+        ▼
+ ExecutorService
+        │
+   ┌────┼────┐
+   ▼    ▼    ▼
+Worker Worker Worker
+   │    │    │
+   └────┼────┘
+        ▼
+NotificationSenderFactory
+        │
+   ┌────┼────────┐
+   ▼    ▼        ▼
+ Email  SMS     Push
+Sender Sender   Sender
